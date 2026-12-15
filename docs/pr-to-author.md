@@ -45,9 +45,7 @@ Since you started this project, I wanted you to be able to see what was built on
 
 ## If you do decide to merge
 
-You don't need to. If you do:
-1. **Supabase:** if your repo applies migrations to Supabase automatically, check first. The 11 migration files are already on the live database.
-2. **Deploy workflow:** in your repo it has no Cloudflare token, so it will show a failed run (red ✗) but can't deploy anything. You can delete the file.
+You don't need to. If you do, nothing changes anywhere: your repo isn't connected to Supabase or Cloudflare, and the database changes in it are already live. The deploy workflow would show a failed run (no Cloudflare token); you can delete that file.
 
 No keys or real personal data are in this PR. Test data and passwords are fake.
 
