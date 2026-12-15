@@ -1,13 +1,13 @@
 <!-- Draft for the PR from juniormore/BOTSWANA-YSA main into allenmothibedi46-art/BOTSWANA-YSA main.
      Paste the title into the title box and everything below the line into the description. Edit freely. -->
 
-**Title:** Staff app for the conference: check-in, passes, rooms, name tags (all already live)
+**Title:** For your reference: the conference staff app (check-in, passes, rooms, name tags)
 
 ---
 
 ## Summary
 
-This brings everything we built and ran for the conference into your repo. **All of it is already live and in use by the organisers.** Merging changes nothing on the live site or in the database. It only puts the code and the record of what was done in one place.
+Since you started this project, I wanted you to be able to see what was built on top of it for the conference. **This is for visibility only: there's no need to merge it or act on it.** Everything here is already live and in use by the organisers, and it is maintained in my fork (`juniormore/BOTSWANA-YSA`).
 
 **Your public registration site (`public/`) is not touched.**
 
@@ -43,12 +43,12 @@ This brings everything we built and ran for the conference into your repo. **All
 
 **Docs:** `docs/decisions/DECISIONS.md` D-018 to D-037 explains each decision and what was ruled out. `docs/memory/` holds the open questions and the session log.
 
-## What to check
+## If you do decide to merge
 
-1. **Supabase GitHub integration:** do you have Supabase set to apply migrations automatically from this repo? If so, check before merging that it won't try to re-run the 11 files. They are already on live.
-2. **Deploy workflow:** in your repo it has no Cloudflare token, so a merge that touches `staff/` will show a failed run (red ✗) but can't deploy anything. Keep it (and add your own token and approval step), or delete the file.
-3. **No secrets:** no keys are in the repo. The staff site's `config.js`, which holds the Supabase URL and publishable key, is git-ignored. Test passwords in `tests/` are fake. Please do a quick scan yourself too.
-4. **Source of truth:** let's agree which repo we work from after this merge, so the two don't drift apart.
-5. **Temple image:** the image in `staff/public/img/temple-johannesburg.jpg` comes from the Church's temple page. It is used for a Church calling. Sources and terms are in `staff/public/img/README.md`.
+You don't need to. If you do:
+1. **Supabase:** if your repo applies migrations to Supabase automatically, check first. The 11 migration files are already on the live database.
+2. **Deploy workflow:** in your repo it has no Cloudflare token, so it will show a failed run (red ✗) but can't deploy anything. You can delete the file.
 
-Happy to walk you through any part of it.
+No keys or real personal data are in this PR. Test data and passwords are fake.
+
+Questions welcome. Happy to walk you through any of it.
