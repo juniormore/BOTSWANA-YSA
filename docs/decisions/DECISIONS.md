@@ -395,3 +395,17 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   (Lucide, ISC) so a cached icon sprite can't hide them. The saved image still uses the large logo.
 - Tests: e2e-rooms (order roommate → room, save + QR decode) and e2e-checkin pass; unit 19/19.
   **Decided by:** user (what), agent (layout, wording).
+
+### D-042 · 2026-12-16 · Pass updates by itself; Save QR = press and hold; saved image has the room
+- **User:** the download didn't put the image in the gallery; the pass should change at check-in without a
+  reload (roommate + room appear); the saved image should hold everything shown at that moment.
+- **Save:** "Save QR" opens a sheet with the image; people press and hold it → "Save to Photos" (iPhone) /
+  "Download image" (Android). Replaces the share sheet / file download of D-040. Not tested on real phones.
+- **Live updates:** the page asks the database every 4 s until check-in, then every 60 s (room location may be
+  typed later); only while the page is on screen, and once more on coming back to it. Indexed lookup; worst case
+  ~230 open passes ≈ 57 requests/s [assumption: far fewer are open at once]. Ruled out: Supabase Realtime
+  (anonymous users can't read the tables; would need a new access path the day before).
+- **Image:** check-in state, and after check-in Roommate + Room, plus "As of <day time>" (Botswana time), so an
+  old copy is recognisable. Supersedes "no room details" in D-040.
+- Tests: e2e-rooms (check-in shows up without reload; image QR reads back before/after; image grows with the
+  room rows), e2e-checkin, unit 19/19. **Decided by:** user (what), agent (mechanism).
