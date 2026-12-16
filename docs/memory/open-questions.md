@@ -41,14 +41,11 @@ The desk finds them by name. Bounces from the 209 sent arrive in the user's Gmai
 
 ### Q-023 · Corrected emails re-sent: DONE 2026-12-15 (D-034). Earlier corrections not re-queued.
 
-### Q-024 · Room on the pass (D-038), 2026-12-16
-a) Apply migration `20261216120000_room_on_pass.sql` to live: needs the user's go-ahead. Then merge → deploy.
-b) How participants learn about it (user: "don't know an easy way"). Options given: reopen the pass link
-   they already have; the check-in desk card also shows room + roommate (not built; covers the 21 without a
-   pass email, Q-020); printed list at the hotel. User to choose.
-c) Room locations: who types them, and when (hotel gives rooms on arrival? [assumption]).
-d) Pairs are not final (Q-017a: 2 without a room; gender not confirmed for some). A change after someone
-   checks in changes what their pass shows: organisers should tell that person.
+### Q-024 · Room on the pass + check-in card (D-038), 2026-12-16
+a) DONE: pass migration applied to live (20261216190929).
+b) Apply `20261216200000_room_on_checkin_card.sql` to live (user's go-ahead), then PR → merge → deploy
+   (D-037). Must be live before organisers type room locations on the morning of 17 Dec.
+c) Pairs are not final (Q-017a). A change after someone checks in changes their pass: organisers tell them.
 
 ## Security / housekeeping (after the event unless urgent)
 

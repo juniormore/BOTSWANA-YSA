@@ -1,6 +1,6 @@
 // Participant pass: /pass?t=<pass token>. No sign-in. The database function get_pass returns only
 // name, registration number, ward/stake and checked-in for exactly this token (migration 20261213181341),
-// and, only once this person is checked in, their roommate and room location (migration 20261216120000).
+// and, only once this person is checked in, their roommate and room location (migration 20261216190929).
 import { db } from "./supabase.js";
 import { tagName, tidyName, el } from "./text.js";
 import { qrSvg } from "./qr.js";

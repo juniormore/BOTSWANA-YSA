@@ -136,6 +136,15 @@ async function startScan() {
 $("scan").addEventListener("click", startScan);
 $("stop").addEventListener("click", () => { scanMode = false; cameraOff(); setMsg("scan-msg", ""); });
 
+// Room (D-038): location typed by organisers on Room pairs, and the roommate. Tell the person at the desk.
+function roomText(card) {
+  if (card.has_room === undefined || card.has_room === null) return "—"; // database not updated yet
+  if (!card.has_room) return "No room yet: ask an organiser";
+  const where = card.room_place || "Location not added yet";
+  const who = card.roommate_name ? `shares with ${tidyName(card.roommate_name)}` : "on their own";
+  return `${where} · ${who}`;
+}
+
 // ---- Person card ------------------------------------------------------------------------------
 let current = null;
 let duplicates = [];
@@ -153,6 +162,7 @@ async function open(card, { fromScan }) {
   $("unit").textContent = unitText(card);
   $("number").textContent = card.registration_number ?? "";
   $("phone").textContent = orDash(card.phone);
+  $("room").textContent = roomText(card);
   $("allergy").textContent = orDash(card.allergy);
   $("diet").textContent = orDash(card.diet);
   $("emergency").textContent = [card.emergency_name, card.relationship && `(${card.relationship})`, card.emergency_phone]

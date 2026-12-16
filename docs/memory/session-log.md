@@ -215,3 +215,7 @@
   local stack and fake data only. Nothing applied to live, nothing deployed.
 - User asked how participants could easily get room info: options listed (Q-024b), user to choose.
 - Next: user approves applying the migration to live (Q-024a), then PR → merge → automatic deploy (D-037).
+- User chose options 1 + 2; answered room timing (hotel list morning of 17 Dec, organisers type before ~13:00).
+  Applied the pass migration to live (user-approved, 20261216190929), verified read-only. Built the room line on
+  the check-in card (migration 20261216200000, not applied). Tests: DB 44/44, e2e rooms + checkin OK.
+- Next: user approves the card migration + a PR into `main` so the staff site deploys before 17 Dec morning.

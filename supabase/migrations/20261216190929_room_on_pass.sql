@@ -1,6 +1,6 @@
 -- Room on the pass (user, 2026-12-16): once a participant is checked in, their pass page shows who they
 -- share a room with (name + ward/stake) and where the room is, once organisers have typed it in.
--- NOT applied to live until the user approves.
+-- APPLIED to live 2026-12-16 (user-approved).
 
 -- Where each room is (free text typed by organisers, e.g. "Room 214, Block B"). Keyed by the pair number
 -- in room_members: a swap keeps the place with the room, "Start again" (save_room_pairs) clears all places.

@@ -1,4 +1,4 @@
-// Tests for migration 20261216120000 (room location + roommate on the pass, only after check-in).
+// Tests for migration 20261216190929 (room location + roommate on the pass, only after check-in).
 // LOCAL Supabase stack only, fake data only (CLAUDE.md §5).
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
@@ -116,4 +116,27 @@ test("unverified person leaves the room; the pass then says no room", async () =
   const p = await passOf("w1");
   assert.equal(p.roommate_name, null);
   assert.equal(p.room_place, "Room 9");
+});
+
+test("check-in card (volunteers too): room location + roommate, from search and from check-in", async () => {
+  await rpc("save_room_pairs", { rooms: [[id.w1, id.w3], [id.w4]] }, tok.org);
+  const card = async (who) => (await rpc("staff_find", { q: `test ${who} person` }, tok.vol)).data.find((c) => c.id === id[who]);
+  let c = await card("w1");
+  assert.equal(c.has_room, true);
+  assert.equal(c.room_place, null);
+  assert.equal(c.roommate_name, "test w3 person");
+  await rpc("set_room_place", { room: await roomOf("w1"), place: "Room 7" }, tok.org);
+  assert.equal((await card("w3")).room_place, "Room 7");
+  c = await card("w4");
+  assert.equal(c.has_room, true);
+  assert.equal(c.roommate_name, null);
+  assert.equal((await card("w2")).has_room, false); // unverified, no room
+  await rpc("undo_check_in", { registration_id: id.w4 }, tok.org);
+  const r = await rpc("check_in", { registration_id: id.w4 }, tok.vol);
+  assert.equal(r.status, 200);
+  const back = Array.isArray(r.data) ? r.data[0].card : r.data.card;
+  assert.equal(back.has_room, true);
+  // volunteers still cannot read the room tables directly
+  assert.equal((await call("/rest/v1/room_places?select=*", { token: tok.vol })).data.length, 0);
+  assert.equal((await call("/rest/v1/room_members?select=*", { token: tok.vol })).data.length, 0);
 });

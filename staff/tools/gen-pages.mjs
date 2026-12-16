@@ -106,6 +106,7 @@ page({ file: "checkin", title: "Check-in", css: ["checkin"],
     <ul id="dup-list"></ul>
   </div>
   <dl class="facts">
+    <div><dt>Room</dt><dd id="room"></dd></div>
     <div><dt>Allergies</dt><dd id="allergy"></dd></div>
     <div><dt>Dietary needs</dt><dd id="diet"></dd></div>
     <div><dt>Emergency contact</dt><dd id="emergency"></dd></div>
