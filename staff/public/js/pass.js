@@ -5,7 +5,7 @@ import { db } from "./supabase.js";
 import { tagName, tidyName, el } from "./text.js";
 import { qrSvg } from "./qr.js";
 import { PASS_PREFIX, isPassToken } from "./scan-text.js";
-import { buildPassImage, savePassImage } from "./pass-image.js";
+import { buildPassImage } from "./pass-image.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -29,30 +29,56 @@ function icon(name) {
   return svg;
 }
 
-if (!isPassToken(token)) {
-  fail("This pass link is incomplete. Open it again from your email, or ask at the desk.");
-} else {
+// The page checks for changes by itself (user, 2026-12-16): every 4 s until check-in, so "Checked in",
+// the roommate and the room appear without a reload; then every 60 s (room location may be typed later).
+// Only while the page is on screen. get_pass is one indexed lookup.
+const FAST = 4000, SLOW = 60000;
+let last = "";      // last data drawn, to redraw only on a change
+let imageUrl = "";  // data: URL of the current pass image (press-and-hold to save)
+let names = null;
+let timer = null;
+let lastChecked = false;
+
+function schedule(ms) {
+  clearTimeout(timer);
+  if (document.visibilityState !== "visible") return;
+  timer = setTimeout(async () => { await refresh(); schedule(); }, ms ?? (lastChecked ? SLOW : FAST));
+}
+
+async function refresh(first = false) {
   const { data, error } = await db.rpc("get_pass", { token });
   if (error) {
-    fail("Couldn't load your pass. Check your internet and try again.");
-  } else if (!data?.length) {
-    fail("Pass not found. Open the link again from your email, or ask at the desk.");
-  } else {
-    const p = data[0];
-    const { first, last } = tagName(p.full_name, p.preferred_name);
-    const unit = unitOf(p.branch_ward, p.stake);
-    $("first").textContent = first;
-    $("last").textContent = last;
-    $("unit").textContent = unit;
-    $("number").textContent = p.registration_number ?? "";
-    $("qr").append(qrSvg(PASS_PREFIX + token, { margin: 2 }));
-    $("state").replaceChildren(...(p.checked_in ? [icon("check"), document.createTextNode(" Checked in")] : [document.createTextNode("Not checked in yet")]));
-    $("state").classList.toggle("done", p.checked_in);
-    showRoom(p);
-    prepareSave({ first, last, full: tidyName(p.full_name), unit, number: p.registration_number ?? "", qrText: PASS_PREFIX + token });
-    $("status").remove();
-    $("pass").classList.remove("hidden");
+    if (first) fail("Couldn't load your pass. Check your internet and try again.");
+    return false; // later: keep showing what we have
   }
+  if (!data?.length) {
+    if (first) fail("Pass not found. Open the link again from your email, or ask at the desk.");
+    return false;
+  }
+  const p = data[0];
+  const key = JSON.stringify(p);
+  if (key === last) return true;
+  last = key;
+  lastChecked = p.checked_in;
+  draw(p);
+  return true;
+}
+
+function draw(p) {
+  names ??= tagName(p.full_name, p.preferred_name);
+  const unit = unitOf(p.branch_ward, p.stake);
+  $("first").textContent = names.first;
+  $("last").textContent = names.last;
+  $("unit").textContent = unit;
+  $("number").textContent = p.registration_number ?? "";
+  $("state").replaceChildren(...(p.checked_in ? [icon("check"), document.createTextNode(" Checked in")] : [document.createTextNode("Not checked in yet")]));
+  $("state").classList.toggle("done", p.checked_in);
+  showRoom(p);
+  makeImage({
+    first: names.first, last: names.last, unit, number: p.registration_number ?? "", qrText: PASS_PREFIX + token,
+    checkedIn: p.checked_in, hasRoom: !!p.has_room, place: p.room_place,
+    roommate: p.roommate_name ? { name: tidyName(p.roommate_name), unit: unitOf(p.roommate_ward, p.roommate_stake) } : null,
+  });
 }
 
 // Roommate, then room (user, 2026-12-16). The database sends them only after check-in.
@@ -67,6 +93,7 @@ function row(iconName, label, value, sub) {
 
 function showRoom(p) {
   const box = $("room");
+  box.replaceChildren();
   if (!p.checked_in) {
     box.append(el("p", "muted small", "Your roommate and room show here after check-in."));
     return;
@@ -83,22 +110,37 @@ function showRoom(p) {
     : row("door", "Room", "To be added", "Check back later."));
 }
 
-// Save QR (user, 2026-12-16): offline copy for check-in. Built in advance so the tap shares at once.
-// Uses the large logo (the header shows the small emblem).
-async function prepareSave(info) {
-  const btn = $("save");
-  let blob = null;
-  try {
-    const logo = new Image();
-    logo.src = "img/logo-400.png";
+// Save QR: the image always matches what the page shows now (rebuilt on every change).
+const logo = new Image();
+logo.src = "img/logo-400.png";
+let building = Promise.resolve();
+function makeImage(info) {
+  building = building.then(async () => {
     await logo.decode().catch(() => {});
-    blob = await buildPassImage({ ...info, logo });
-  } catch { /* no button */ }
-  if (!blob) { btn.remove(); $("save-msg").remove(); return; }
-  btn.disabled = false;
-  const name = `YSA-pass-${(info.number || "pass").replace(/[^A-Za-z0-9-]/g, "")}.png`;
-  btn.addEventListener("click", async () => {
-    const how = await savePassImage(blob, name);
-    $("save-msg").textContent = how === "cancelled" ? "" : "Saved. It works offline at check-in.";
+    const blob = await buildPassImage({ ...info, logo }).catch(() => null);
+    if (!blob) return;
+    imageUrl = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+    $("save").disabled = false;
+    if ($("save-sheet").open) $("save-img").src = imageUrl;
   });
+}
+$("save").addEventListener("click", () => {
+  if (!imageUrl) return;
+  $("save-img").src = imageUrl;
+  $("save-sheet").showModal();
+});
+$("save-close").addEventListener("click", () => $("save-sheet").close());
+
+// Start.
+if (!isPassToken(token)) {
+  fail("This pass link is incomplete. Open it again from your email, or ask at the desk.");
+} else {
+  const ok = await refresh(true);
+  if (ok) {
+    $("qr").append(qrSvg(PASS_PREFIX + token, { margin: 2 }));
+    $("status").remove();
+    $("pass").classList.remove("hidden");
+    schedule();
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { refresh(); schedule(); } });
+  }
 }

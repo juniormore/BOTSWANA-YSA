@@ -41,11 +41,16 @@
         <div id="qr" class="qr"></div>
         <p class="number" id="number"></p>
         <button id="save" type="button" class="secondary" disabled><svg class="i" aria-hidden="true"><use href="#i-download"/></svg> Save QR</button>
-        <p id="save-msg" class="muted small" role="status"></p>
         <p class="muted small">Show this QR at check-in. Keep this link private.</p>
         <div id="room" class="room-box"></div>
       </section>
     </div>
   </main>
+  <dialog id="save-sheet" class="save-sheet" aria-labelledby="save-title">
+    <h2 id="save-title">Save to your phone</h2>
+    <p><strong>Press and hold the image</strong>, then tap <strong>Save to Photos</strong> (iPhone) or <strong>Download image</strong> (Android).</p>
+    <img id="save-img" alt="Your pass with QR code">
+    <button id="save-close" type="button" class="secondary">Done</button>
+  </dialog>
 </body>
 </html>

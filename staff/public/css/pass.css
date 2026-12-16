@@ -25,8 +25,6 @@ h1 { margin: 0; font-size: 38px; line-height: 1.02; letter-spacing: -0.02em; ove
 .number { margin: 8px 0 12px; font-weight: 600; font-size: 15px; letter-spacing: .02em; }
 #save { min-height: 40px; padding: 6px 16px; font-size: 15px; }
 #save .i { width: 18px; height: 18px; }
-#save-msg { margin: 6px 0 0; min-height: 0; }
-#save-msg:empty { display: none; }
 .small { font-size: 13px; }
 .pass-body > section > .muted.small { margin: 10px 0 0; }
 .room-box { margin: 16px 0 0; padding: 4px 14px; border-radius: 16px; background: var(--sky-soft); text-align: left; }
@@ -38,3 +36,11 @@ h1 { margin: 0; font-size: 38px; line-height: 1.02; letter-spacing: -0.02em; ove
 .room-box .label { display: block; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .room-box strong { display: block; font-size: 17px; color: var(--navy); overflow-wrap: anywhere; }
 .room-box .sub { display: block; font-size: 13px; color: var(--muted); }
+/* Save QR sheet: the image is pressed and held to save it (no share sheet, no download). */
+.save-sheet { width: min(92vw, 420px); max-height: 92vh; padding: 16px; border: 0; border-radius: 20px; text-align: center; }
+.save-sheet::backdrop { background: rgba(15, 43, 70, .6); }
+.save-sheet h2 { margin: 0 0 6px; font-size: 20px; }
+.save-sheet p { margin: 0 0 12px; font-size: 14px; }
+.save-sheet img { display: block; width: 100%; max-height: 60vh; object-fit: contain; margin: 0 auto 12px;
+  border: 1px solid var(--line); border-radius: 12px; -webkit-touch-callout: default; user-select: auto; }
+.save-sheet button { width: 100%; }

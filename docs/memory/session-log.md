@@ -224,3 +224,4 @@
 - 2026-12-16 19:21 UTC: user merged PR #4; deploy run waiting for the user's approval in GitHub (staff-production).
 - PR #4 deployed (user approved); live matches 7567a52 (8 files). PR #5 (save image) merged 19:28 UTC; its deploy waits for approval.
 - Pass page tightened (D-041) on local branch claude/pass-tighten; waiting for PR #6 (memory) before pushing.
+- 2026-12-16 evening: PR #6 merged + deployed (pass tightened, live checked). Author-PR branch left until after the conference (user). Built D-042 (live pass updates, press-and-hold save, room in image).
