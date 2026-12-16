@@ -189,15 +189,17 @@ const me = (await call(`/rest/v1/registrations?select=id,pass_token&full_name=eq
 const pp = await newPage();
 await pp.goto(`${BASE}/pass?t=${me.pass_token}`);
 await pp.waitForSelector("#pass:not(.hidden)");
-assert.match(await pp.textContent("#room"), /after you check in/);
+assert.match(await pp.textContent("#room"), /after check-in/);
+await pp.screenshot({ path: path.join(OUT, "pass-before.png"), fullPage: true });
 assert.ok(!(await pp.textContent("#room")).includes("Room 214"));
 await call("/rest/v1/rpc/check_in", { method: "POST", token: orgTok, body: { registration_id: me.id } });
 await pp.reload();
 await pp.waitForSelector("#pass:not(.hidden)");
 const roomText = await pp.textContent("#room");
 assert.match(roomText, /Room 214, Block B/);
-if (names0.length === 2) assert.ok(roomText.includes(`You share with ${names0[1]}`), roomText);
-else assert.match(roomText, /to yourself/);
+if (names0.length === 2) assert.match(roomText, new RegExp(`Roommate\\s*${names0[1]}`), roomText);
+else assert.match(roomText, /the room is yours/);
+assert.ok(roomText.indexOf("Roommate") < roomText.indexOf("Room 214"), "roommate first, then room");
 assert.equal(await pp.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "no sideways scroll on a phone");
 await pp.screenshot({ path: path.join(OUT, "pass-room.png"), fullPage: true });
 
@@ -209,6 +211,7 @@ assert.match(dl.suggestedFilename(), /^YSA-pass-YSA-2026-\d+\.png$/);
 const imgPath = path.join(OUT, "pass-image.png");
 await dl.saveAs(imgPath);
 await pp.waitForFunction(() => /Saved/.test(document.getElementById("save-msg").textContent));
+await pp.screenshot({ path: path.join(OUT, "pass-saved.png"), fullPage: true });
 await pp.addScriptTag({ url: "/vendor/jsqr-1.4.0.js" });
 const decoded = await pp.evaluate(async (b64) => {
   const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();

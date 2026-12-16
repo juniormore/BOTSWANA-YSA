@@ -384,3 +384,14 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 - Ruled out: Apple/Google Wallet (developer accounts + certificates, not possible before 17 Dec); PDF/print.
 - Test: e2e-rooms decodes the QR from the saved image back to the person's pass. Not tested on a real iPhone.
   **Decided by:** user (image, offline QR), agent (contents, mechanism).
+
+### D-041 · 2026-12-16 · Pass page tightened
+- User: logo header too long, wording bulky, save message adds more; roommate first then room at the bottom;
+  icons for download, roommate, room.
+- What [agent design, user to judge on screenshots]: header = small emblem + "YSA Conference 2026 · 17–21 Dec ·
+  Palapye" (about a third of the old height); full-name line and "Registration" label dropped (number shown
+  alone); one short privacy line; "Save QR" button with a download icon; message "Saved. It works offline at
+  check-in."; room box at the bottom: Roommate (person icon) then Room (door icon). Icons inlined in the page
+  (Lucide, ISC) so a cached icon sprite can't hide them. The saved image still uses the large logo.
+- Tests: e2e-rooms (order roommate → room, save + QR decode) and e2e-checkin pass; unit 19/19.
+  **Decided by:** user (what), agent (layout, wording).

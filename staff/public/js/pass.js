@@ -15,71 +15,90 @@ function fail(message) {
 }
 
 const token = (new URLSearchParams(location.search).get("t") ?? "").trim().toLowerCase();
+const unitOf = (ward, stake) => [tidyName(ward), tidyName(stake)].filter(Boolean).join(" · ");
+
+// An icon from the sprite inside pass.html.
+function icon(name) {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "i");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS(NS, "use");
+  use.setAttribute("href", `#i-${name}`);
+  svg.append(use);
+  return svg;
+}
+
 if (!isPassToken(token)) {
-  fail("This pass link is not complete. Open the link from your email again, or ask at the registration desk.");
+  fail("This pass link is incomplete. Open it again from your email, or ask at the desk.");
 } else {
   const { data, error } = await db.rpc("get_pass", { token });
   if (error) {
-    fail("Could not load your pass right now. Check your internet connection and try again.");
+    fail("Couldn't load your pass. Check your internet and try again.");
   } else if (!data?.length) {
-    fail("We could not find this pass. Open the link from your email again, or ask at the registration desk.");
+    fail("Pass not found. Open the link again from your email, or ask at the desk.");
   } else {
     const p = data[0];
     const { first, last } = tagName(p.full_name, p.preferred_name);
+    const unit = unitOf(p.branch_ward, p.stake);
     $("first").textContent = first;
     $("last").textContent = last;
-    $("full").textContent = tidyName(p.full_name);
-    $("unit").textContent = [tidyName(p.branch_ward), tidyName(p.stake)].filter(Boolean).join(" · ");
+    $("unit").textContent = unit;
     $("number").textContent = p.registration_number ?? "";
     $("qr").append(qrSvg(PASS_PREFIX + token, { margin: 2 }));
-    $("state").textContent = p.checked_in ? "Checked in. Welcome!" : "Not checked in yet";
+    $("state").replaceChildren(...(p.checked_in ? [icon("check"), document.createTextNode(" Checked in")] : [document.createTextNode("Not checked in yet")]));
     $("state").classList.toggle("done", p.checked_in);
     showRoom(p);
-    prepareSave({ first, last, full: tidyName(p.full_name),
-      unit: [tidyName(p.branch_ward), tidyName(p.stake)].filter(Boolean).join(" · "),
-      number: p.registration_number ?? "", qrText: PASS_PREFIX + token, logo: document.querySelector(".pass-top .logo") });
+    prepareSave({ first, last, full: tidyName(p.full_name), unit, number: p.registration_number ?? "", qrText: PASS_PREFIX + token });
     $("status").remove();
     $("pass").classList.remove("hidden");
   }
 }
 
-// Room (user, 2026-12-16): the database sends room details only after check-in.
-function showRoom(p) {
-  const box = $("room");
-  const unit = (ward, stake) => [tidyName(ward), tidyName(stake)].filter(Boolean).join(" · ");
-  box.append(el("h2", "", "Your room"));
-  if (!p.checked_in) {
-    box.append(el("p", "muted", "Your room and roommate show here after you check in. Open this link again once you have checked in."));
-  } else if (!p.has_room) {
-    box.append(el("p", "muted", "No room yet. Ask at the registration desk."));
-  } else {
-    box.append(el("p", "place", p.room_place ? p.room_place : "Room location not added yet. Check this page again later."));
-    if (p.roommate_name) {
-      const mate = el("p", "mate");
-      mate.append(document.createTextNode("You share with "), el("strong", "", tidyName(p.roommate_name)));
-      box.append(mate);
-      const u = unit(p.roommate_ward, p.roommate_stake);
-      if (u) box.append(el("p", "muted small", u));
-    } else {
-      box.append(el("p", "mate", "You have this room to yourself."));
-    }
-  }
+// Roommate, then room (user, 2026-12-16). The database sends them only after check-in.
+function row(iconName, label, value, sub) {
+  const r = el("div", "item");
+  const text = el("div", "item-text");
+  text.append(el("span", "label", label), el("strong", "", value));
+  if (sub) text.append(el("span", "sub", sub));
+  r.append(icon(iconName), text);
+  return r;
 }
 
-// Save as image (user, 2026-12-16): offline QR for the desk. Built in advance so the tap shares at once.
+function showRoom(p) {
+  const box = $("room");
+  if (!p.checked_in) {
+    box.append(el("p", "muted small", "Your roommate and room show here after check-in."));
+    return;
+  }
+  if (!p.has_room) {
+    box.append(row("door", "Room", "Not assigned yet", "Ask at the desk."));
+    return;
+  }
+  box.append(p.roommate_name
+    ? row("user", "Roommate", tidyName(p.roommate_name), unitOf(p.roommate_ward, p.roommate_stake))
+    : row("user", "Roommate", "None, the room is yours"));
+  box.append(p.room_place
+    ? row("door", "Room", p.room_place)
+    : row("door", "Room", "To be added", "Check back later."));
+}
+
+// Save QR (user, 2026-12-16): offline copy for check-in. Built in advance so the tap shares at once.
+// Uses the large logo (the header shows the small emblem).
 async function prepareSave(info) {
   const btn = $("save");
   let blob = null;
   try {
-    if (!info.logo.complete) await new Promise((r) => { info.logo.onload = info.logo.onerror = r; });
-    blob = await buildPassImage(info);
-  } catch { /* leave the button off */ }
-  if (!blob) { btn.closest(".save").remove(); $("save-msg").remove(); return; }
+    const logo = new Image();
+    logo.src = "img/logo-400.png";
+    await logo.decode().catch(() => {});
+    blob = await buildPassImage({ ...info, logo });
+  } catch { /* no button */ }
+  if (!blob) { btn.remove(); $("save-msg").remove(); return; }
   btn.disabled = false;
   const name = `YSA-pass-${(info.number || "pass").replace(/[^A-Za-z0-9-]/g, "")}.png`;
   btn.addEventListener("click", async () => {
     const how = await savePassImage(blob, name);
-    $("save-msg").textContent = how === "cancelled" ? ""
-      : "Saved. Show this image at the desk if you have no internet. It has no room details: open this link again for those.";
+    $("save-msg").textContent = how === "cancelled" ? "" : "Saved. It works offline at check-in.";
   });
 }

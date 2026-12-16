@@ -9,7 +9,6 @@
   <link rel="preload" href="fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/pass.css">
-  <link rel="preload" href="img/logo-400.png" as="image">
   <script src="vendor/supabase-js-2.120.0.umd.js" defer></script>
   <script src="config.js" defer></script>
   <script type="module" src="js/pass.js"></script>
@@ -21,24 +20,30 @@
   <link rel="modulepreload" href="js/pass-image.js">
 </head>
 <body>
+  <!-- Lucide icons v1.91.0, ISC licence (vendor/LUCIDE-LICENSE.txt). Inline: no extra request, no stale cache. -->
+  <svg class="hidden" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21H2"/><path d="M10 3H7a2 2 0 0 0-2 2v16"/><path d="M14 12h.01"/><path d="M19 21V5a2 2 0 0 0-1.675-1.974l-6.163-1.013A1 1 0 0 0 10 3v18a1 1 0 0 0 1.124.992z"/><path d="M22 21h-3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+  </svg>
   <main class="pass">
     <header class="pass-top">
-      <img class="logo" src="img/logo-400.png" width="400" height="490" alt="Botswana YSA Conference. Known by Name, Refined for Purpose. He knows you. He refines you. He prepares you.">
-      <p class="when">17–21 December, Palapye</p>
+      <img class="logo" src="img/logo-emblem-128.png" width="128" height="96" alt="Botswana YSA Conference">
+      <p><strong>YSA Conference 2026</strong><span>17–21 Dec · Palapye</span></p>
     </header>
     <div class="pass-body">
       <p id="status" role="status">Loading your pass…</p>
       <section id="pass" class="hidden">
         <h1><span id="first"></span> <span id="last"></span></h1>
-        <p id="full" class="muted"></p>
-        <p id="unit"></p>
-        <div id="qr" class="qr"></div>
-        <p class="number">Registration <strong id="number"></strong></p>
-        <p class="save"><button id="save" type="button" class="secondary" disabled>Save QR as image</button></p>
-        <p id="save-msg" class="muted small" role="status"></p>
+        <p id="unit" class="muted"></p>
         <p id="state" class="state"></p>
+        <div id="qr" class="qr"></div>
+        <p class="number" id="number"></p>
+        <button id="save" type="button" class="secondary" disabled><svg class="i" aria-hidden="true"><use href="#i-download"/></svg> Save QR</button>
+        <p id="save-msg" class="muted small" role="status"></p>
+        <p class="muted small">Show this QR at check-in. Keep this link private.</p>
         <div id="room" class="room-box"></div>
-        <p class="muted small">Show this QR code at the check-in desk. Keep this link private: anyone with it can see this pass.</p>
       </section>
     </div>
   </main>
