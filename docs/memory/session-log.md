@@ -225,3 +225,4 @@
 - PR #4 deployed (user approved); live matches 7567a52 (8 files). PR #5 (save image) merged 19:28 UTC; its deploy waits for approval.
 - Pass page tightened (D-041) on local branch claude/pass-tighten; waiting for PR #6 (memory) before pushing.
 - 2026-12-16 evening: PR #6 merged + deployed (pass tightened, live checked). Author-PR branch left until after the conference (user). Built D-042 (live pass updates, press-and-hold save, room in image).
+- 2026-12-16 20:08 UTC: PR #7 deployed (user approved); live matches 9b499d8 (7 files). Real-phone checks of D-042 still to do (press and hold, live update, offline scan).
