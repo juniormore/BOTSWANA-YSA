@@ -174,7 +174,38 @@ await o.waitForFunction(() => /12 verified · 12 in 7 rooms · 0 without a room/
 await call("/rest/v1/rpc/set_verified", { method: "POST", token: orgTok, body: { registration_id: k, value: false } });
 await o.reload();
 await o.waitForFunction(() => /11 verified · 11 in 6 rooms/.test(document.getElementById("status").textContent));
+
+// room location (2026-12-16): typed on Room pairs, saved on leaving the box, kept after reload
+const room0 = o.locator("#women .room").nth(0);
+const names0 = await room0.locator(".who").evaluateAll((bs) => bs.map((b) => b.firstChild.textContent));
+await room0.locator("input.place").fill("Room 214, Block B");
+await room0.locator("input.place").press("Enter");
+await o.waitForFunction(() => /11 verified/.test(document.getElementById("status").textContent));
+await o.reload();
+await o.waitForFunction(() => document.querySelector("#women .room input.place")?.value === "Room 214, Block B");
+
+// pass page: nothing before check-in; roommate + location after (phone size)
+const me = (await call(`/rest/v1/registrations?select=id,pass_token&full_name=eq.${encodeURIComponent(names0[0])}`, { key: SERVICE })).data[0];
+const pp = await newPage();
+await pp.goto(`${BASE}/pass?t=${me.pass_token}`);
+await pp.waitForSelector("#pass:not(.hidden)");
+assert.match(await pp.textContent("#room"), /after you check in/);
+assert.ok(!(await pp.textContent("#room")).includes("Room 214"));
+await call("/rest/v1/rpc/check_in", { method: "POST", token: orgTok, body: { registration_id: me.id } });
+await pp.reload();
+await pp.waitForSelector("#pass:not(.hidden)");
+const roomText = await pp.textContent("#room");
+assert.match(roomText, /Room 214, Block B/);
+if (names0.length === 2) assert.ok(roomText.includes(`You share with ${names0[1]}`), roomText);
+else assert.match(roomText, /to yourself/);
+assert.equal(await pp.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "no sideways scroll on a phone");
+await pp.screenshot({ path: path.join(OUT, "pass-room.png"), fullPage: true });
+
 await o.screenshot({ path: path.join(OUT, "rooms.png"), fullPage: true });
+await o.setViewportSize({ width: 390, height: 844 });
+assert.equal(await o.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "rooms: no sideways scroll on a phone");
+await o.screenshot({ path: path.join(OUT, "rooms-phone.png"), fullPage: true });
+await o.setViewportSize({ width: 900, height: 1100 });
 await o.emulateMedia({ media: "print" });
 await o.pdf({ path: path.join(OUT, "rooms.pdf"), format: "A4" });
 await o.screenshot({ path: path.join(OUT, "rooms-print.png"), fullPage: true });

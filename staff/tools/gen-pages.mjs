@@ -106,6 +106,7 @@ page({ file: "checkin", title: "Check-in", css: ["checkin"],
     <ul id="dup-list"></ul>
   </div>
   <dl class="facts">
+    <div><dt>Room</dt><dd id="room"></dd></div>
     <div><dt>Allergies</dt><dd id="allergy"></dd></div>
     <div><dt>Dietary needs</dt><dd id="diet"></dd></div>
     <div><dt>Emergency contact</dt><dd id="emergency"></dd></div>
@@ -147,7 +148,8 @@ page({ file: "rooms", title: "Room pairs", css: ["forms", "rooms"], mainClass: "
   <header class="page-head">
     <h1>Room pairs</h1>
     <p>Verified attendees only. Women share with women, men with men. Pairs are random but favour people from
-      different wards and stakes who are close in age. Write room numbers on the printout at the hotel.</p>
+      different wards and stakes who are close in age. Type where each room is in its box (or write it on the
+      printout). Once someone is checked in, their pass shows their roommate and this room location.</p>
   </header>
   <section class="card">
     <div class="summary"><p id="status" role="status">Loading…</p></div>

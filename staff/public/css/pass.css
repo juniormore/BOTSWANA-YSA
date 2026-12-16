@@ -19,3 +19,7 @@ h1 { margin: 0; font-size: 40px; line-height: 1.02; letter-spacing: -0.02em; ove
 .state { display: inline-flex; margin: 14px 0 12px; padding: 6px 16px; border-radius: 999px; background: var(--sand-soft); color: var(--sand-ink); font-weight: 500; }
 .state.done { background: var(--green-soft); color: var(--green); }
 .small { font-size: 13px; }
+.room-box { margin: 4px 0 16px; padding: 14px 16px; border-radius: 16px; background: var(--sky-soft); text-align: left; }
+.room-box h2 { margin: 0 0 6px; font-size: 18px; }
+.room-box p { margin: 4px 0; }
+.room-box .place { font-weight: 600; font-size: 18px; color: var(--navy); }

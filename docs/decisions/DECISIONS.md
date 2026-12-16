@@ -344,3 +344,34 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   from `main`); manual only (easy to forget).
 - **Trade-off:** an urgent fix goes live only after its PR is merged (or by "Run workflow" on its branch).
 - **Decided by:** user.
+
+### D-038 · 2026-12-16 · Roommate and room location on the pass page and the check-in card
+- **User asked:** participants see who they are paired with, and later where their room is, only once checked in.
+- **User chose:** shown once *the viewer* is checked in (roommate need not be); roommate's name + ward/stake;
+  organisers type each room's location. Ruled out by the user: "both checked in", "organisers publish first",
+  name only, name + phone, pairs only for now.
+- **What** [agent design]: migration `20261216190929_room_on_pass.sql`: table `room_places` (room_no → text,
+  organisers read; changes only via `set_room_place`); a room nobody is left in loses its place (statement
+  trigger), so "Start again" clears all places and a swap keeps the place with the room; `get_pass` also
+  returns has_room / room_place / roommate_name / roommate_ward / roommate_stake, all null until checked in.
+  Room pairs page: a location box per room (saved on leaving the box), printed instead of "Room ______".
+  Pass page: "Your room" box. Its page is not live-updating: participants reopen/refresh the link after check-in.
+- **Order matters:** apply the migration to live BEFORE the staff site is deployed (the new pages need
+  `room_places` and the new `get_pass` columns; the old site works with the new database).
+- **Trade-off:** anyone holding a checked-in person's pass link sees the roommate's name and ward/stake.
+- **Applied to live 2026-12-16 (user-approved):** `20261216190929_room_on_pass`. Checked read-only: room_places
+  empty + RLS on, anon can't read it or call set_room_place, get_pass hides room fields before check-in,
+  227 people in 114 rooms unchanged. Advisors: only the existing "definer function callable" pattern.
+- **How participants learn it (user, 2026-12-16): options 1 + 2:** reopen their pass link, AND the check-in card
+  shows "Room: <location> · shares with <name>" so the desk tells them (also reaches people without a pass
+  email). Migration `20261216191713_room_on_checkin_card.sql` (card_of gets has_room / room_place /
+  roommate_name; volunteers still can't read the room tables). Applied to live 2026-12-16 (user-approved):
+  227 verified, 227 with a room, 226 with a roommate, 0 locations yet. Printed list = backup.
+- **Room locations (user):** the hotel's room list comes on the morning of 17 Dec; organisers type locations as
+  soon as they get them, before the first arrivals around 13:00. The hotel checks people in its own way.
+- Tests: `pnpm test:db` 44/44 (7 new), unit 19/19, `e2e-rooms` (location box, pass before/after check-in,
+  phone width, print), `e2e-checkin` OK. **Decided by:** user (rules), agent (mechanism).
+
+### D-039 · 2026-12-16 · No email at check-in
+- User skipped a room email per check-in (agent listed: wrong if location typed later or pair changes; 21 without
+  email; new failure point at the desk). Pass link + desk cover it. **Decided by:** user.
