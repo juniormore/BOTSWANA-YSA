@@ -222,3 +222,4 @@
 - User skipped check-in emails (D-039); card migration applied (20261216191713); PR opened. User idea: download button on the pass (Q-024d).
 - Built 'Save QR as image' on the pass (D-040), local branch claude/pass-save-image (on top of PR #4). Watching PR #4.
 - 2026-12-16 19:21 UTC: user merged PR #4; deploy run waiting for the user's approval in GitHub (staff-production).
+- PR #4 deployed (user approved); live matches 7567a52 (8 files). PR #5 (save image) merged 19:28 UTC; its deploy waits for approval.
