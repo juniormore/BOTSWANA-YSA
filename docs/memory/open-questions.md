@@ -43,9 +43,10 @@ The desk finds them by name. Bounces from the 209 sent arrive in the user's Gmai
 
 ### Q-024 · Room on the pass + check-in card (D-038), 2026-12-16
 a) DONE: pass migration applied to live (20261216190929).
-b) Card migration applied to live. PR into `main` opened: user merges → deploy (D-037). Must be live before
-   organisers type room locations on the morning of 17 Dec.
-d) Save-as-image (D-040) built on local branch `claude/pass-save-image`: needs a real iPhone + Android check.
+b) DONE: card migration applied; PR #4 merged and deployed 2026-12-16 19:2x UTC (live = 7567a52, 8 files checked).
+   User still to run the 5 live checks in PR #4 (location box, pass vs card match, nothing before check-in).
+d) Save-as-image (D-040): PR #5 merged 19:28 UTC; deploy waits for the user's approval. Then a real iPhone +
+   Android check (Photos/Gallery, offline scan at the desk).
 c) Pairs are not final (Q-017a). A change after someone checks in changes their pass: organisers tell them.
 
 ## Security / housekeeping (after the event unless urgent)

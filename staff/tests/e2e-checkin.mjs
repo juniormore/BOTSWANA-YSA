@@ -188,7 +188,7 @@ await v.screenshot({ path: path.join(OUT, "scan-duplicate.png"), fullPage: true 
 // pass page now shows checked in
 await p.goto(`${BASE}/pass?t=${lesedi.pass_token}`);
 await p.waitForSelector("#pass:not(.hidden)");
-assert.equal(await p.textContent("#state"), "Checked in. Welcome!");
+assert.equal((await p.textContent("#state")).trim(), "Checked in");
 
 // ---- 4. organiser: duplicate override + undo ----
 const o = await newPage();
