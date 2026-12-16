@@ -29,10 +29,12 @@ function icon(name) {
   return svg;
 }
 
-// The page checks for changes by itself (user, 2026-12-16): every 4 s until check-in, so "Checked in",
-// the roommate and the room appear without a reload; then every 60 s (room location may be typed later).
-// Only while the page is on screen. get_pass is one indexed lookup.
-const FAST = 4000, SLOW = 60000;
+// Live updates (user, 2026-12-16). Instant: the database broadcasts to the topic "pass:<token>" when this
+// person is checked in (migration 20261216210000); the page then reloads its data at once and buzzes.
+// Fallback: the page also checks by itself, every 4 s until check-in (10 s while the instant line is
+// connected), then every 60 s (room location may be typed later). Only while the page is on screen.
+const FAST = 4000, LISTENING = 10000, SLOW = 60000;
+let listening = false; // instant line connected
 let last = "";      // last data drawn, to redraw only on a change
 let imageUrl = "";  // data: URL of the current pass image (press-and-hold to save)
 let names = null;
@@ -42,7 +44,7 @@ let lastChecked = false;
 function schedule(ms) {
   clearTimeout(timer);
   if (document.visibilityState !== "visible") return;
-  timer = setTimeout(async () => { await refresh(); schedule(); }, ms ?? (lastChecked ? SLOW : FAST));
+  timer = setTimeout(async () => { await refresh(); schedule(); }, ms ?? (lastChecked ? SLOW : listening ? LISTENING : FAST));
 }
 
 async function refresh(first = false) {
@@ -59,8 +61,10 @@ async function refresh(first = false) {
   const key = JSON.stringify(p);
   if (key === last) return true;
   last = key;
+  const justCheckedIn = !first && p.checked_in && !lastChecked;
   lastChecked = p.checked_in;
   draw(p);
+  if (justCheckedIn) celebrate();
   return true;
 }
 
@@ -131,6 +135,26 @@ $("save").addEventListener("click", () => {
 });
 $("save-close").addEventListener("click", () => $("save-sheet").close());
 
+// The moment of check-in on the participant's phone: same buzz as the desk, and a green pulse.
+// Phones only buzz where the browser allows it: Android after the person has touched the page once;
+// iPhone browsers do not support vibration at all (MDN: Navigator.vibrate).
+function celebrate() {
+  try { navigator.vibrate?.(150); } catch { /* not supported */ }
+  const st = $("state");
+  st.classList.remove("pulse"); void st.offsetWidth; st.classList.add("pulse");
+  document.body.classList.add("flash");
+  setTimeout(() => document.body.classList.remove("flash"), 1200);
+}
+
+function listen() {
+  db.channel(`pass:${token}`)
+    .on("broadcast", { event: "check-in" }, () => refresh())
+    .subscribe((status) => {
+      listening = status === "SUBSCRIBED";
+      if (listening) refresh(); // catch anything that happened while connecting
+    });
+}
+
 // Start.
 if (!isPassToken(token)) {
   fail("This pass link is incomplete. Open it again from your email, or ask at the desk.");
@@ -141,6 +165,7 @@ if (!isPassToken(token)) {
     $("status").remove();
     $("pass").classList.remove("hidden");
     schedule();
+    listen();
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { refresh(); schedule(); } });
   }
 }

@@ -187,7 +187,9 @@ await o.waitForFunction(() => document.querySelector("#women .room input.place")
 // pass page: nothing before check-in; roommate + location after (phone size)
 const me = (await call(`/rest/v1/registrations?select=id,pass_token&full_name=eq.${encodeURIComponent(names0[0])}`, { key: SERVICE })).data[0];
 const pp = await newPage();
-await pp.addInitScript(() => { window.__loads = (window.__loads ?? 0) + 1; });
+const wsFrames = [];
+pp.on("websocket", (ws) => ws.on("framereceived", (f) => wsFrames.push(String(f.payload))));
+await pp.addInitScript(() => { window.__buzz = []; navigator.vibrate = (p) => { window.__buzz.push(p); return true; }; });
 await pp.goto(`${BASE}/pass?t=${me.pass_token}`);
 await pp.waitForSelector("#pass:not(.hidden)");
 assert.match(await pp.textContent("#room"), /after check-in/);
@@ -217,9 +219,16 @@ assert.deepEqual([saved.w, saved.h], [1080, 1600], "not checked in: no room rows
 await pp.screenshot({ path: path.join(OUT, "pass-save-sheet.png") });
 await pp.click("#save-close");
 
-// Check in at the desk: the open pass updates by itself (no reload): state, roommate, room.
+// Check in at the desk: the open pass updates by itself (no reload) and at once (database broadcast, D-043):
+// within 2 s, while the fallback check runs only every 10 s once the instant line is connected.
+await pp.waitForTimeout(1500); // let the page connect its instant line
+const t0 = Date.now();
 await call("/rest/v1/rpc/check_in", { method: "POST", token: orgTok, body: { registration_id: me.id } });
-await pp.waitForFunction(() => /Checked in/.test(document.getElementById("state").textContent) && /Room 214/.test(document.getElementById("room").textContent), null, { timeout: 10000 });
+await pp.waitForFunction(() => /Checked in/.test(document.getElementById("state").textContent) && /Room 214/.test(document.getElementById("room").textContent), null, { timeout: 2000 });
+console.log(`pass showed check-in after ${Date.now() - t0} ms`);
+assert.ok(wsFrames.some((f) => f.includes(`pass:${me.pass_token}`) && f.includes("check-in") && /"checked_in": ?true/.test(f)),
+  "the database broadcast reached the pass page: " + JSON.stringify(wsFrames.slice(-6)));
+assert.deepEqual(await pp.evaluate(() => window.__buzz), [150], "buzzes once, like the desk");
 assert.equal(await pp.evaluate(() => window.__sameLoad === true), true, "updated without a reload");
 const roomText = await pp.textContent("#room");
 if (names0.length === 2) assert.match(roomText, new RegExp(`Roommate\\s*${names0[1]}`), roomText);

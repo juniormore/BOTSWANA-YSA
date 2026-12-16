@@ -409,3 +409,16 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   old copy is recognisable. Supersedes "no room details" in D-040.
 - Tests: e2e-rooms (check-in shows up without reload; image QR reads back before/after; image grows with the
   room rows), e2e-checkin, unit 19/19. **Decided by:** user (what), agent (mechanism).
+
+### D-043 · 2026-12-16 · Instant check-in on the participant's pass, with a buzz
+- **User:** the participant should feel the check-in as instant, with the vibration the desk has.
+- **What** [agent design]: migration `20261216210000_pass_instant_checkin.sql`: a trigger on `checked_in` sends a
+  Realtime Broadcast (`realtime.send`, public topic `pass:<pass token>`, payload only `checked_in`) when someone
+  is checked in or undone; a failing broadcast never blocks the check-in (checked locally with a broken
+  realtime.send in a rolled-back transaction). The pass page listens on its topic and reloads its data at once;
+  the 4 s / 10 s / 60 s checks stay as a fallback. On check-in: 150 ms buzz (same as the desk) + green pulse.
+- **Limits:** iPhone browsers don't support vibration (MDN Navigator.vibrate); Android Chrome buzzes only after
+  the person has touched the page once. The green pulse works everywhere.
+- **Ruled out:** faster polling only (1–2 s × all open passes = more load, still not instant).
+- Tests: e2e-rooms (pass shows check-in ~25 ms after the desk, broadcast frame seen, one 150 ms buzz),
+  e2e-checkin, DB 44/44, unit 19/19. **Decided by:** user (what), agent (mechanism).
