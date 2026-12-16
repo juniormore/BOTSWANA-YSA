@@ -18,6 +18,7 @@
   <link rel="modulepreload" href="js/qr.js">
   <link rel="modulepreload" href="vendor/qrcode-generator-2.0.4.mjs">
   <link rel="modulepreload" href="js/scan-text.js">
+  <link rel="modulepreload" href="js/pass-image.js">
 </head>
 <body>
   <main class="pass">
@@ -33,6 +34,8 @@
         <p id="unit"></p>
         <div id="qr" class="qr"></div>
         <p class="number">Registration <strong id="number"></strong></p>
+        <p class="save"><button id="save" type="button" class="secondary" disabled>Save QR as image</button></p>
+        <p id="save-msg" class="muted small" role="status"></p>
         <p id="state" class="state"></p>
         <div id="room" class="room-box"></div>
         <p class="muted small">Show this QR code at the check-in desk. Keep this link private: anyone with it can see this pass.</p>

@@ -45,8 +45,7 @@ The desk finds them by name. Bounces from the 209 sent arrive in the user's Gmai
 a) DONE: pass migration applied to live (20261216190929).
 b) Card migration applied to live. PR into `main` opened: user merges → deploy (D-037). Must be live before
    organisers type room locations on the morning of 17 Dec.
-d) User idea: a "download" button on the pass. What should it save (image of the pass? add to wallet?) and
-   why (offline at the venue?). Not built; user to clarify.
+d) Save-as-image (D-040) built on local branch `claude/pass-save-image`: needs a real iPhone + Android check.
 c) Pairs are not final (Q-017a). A change after someone checks in changes their pass: organisers tell them.
 
 ## Security / housekeeping (after the event unless urgent)
