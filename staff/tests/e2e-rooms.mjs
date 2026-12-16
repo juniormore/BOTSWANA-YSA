@@ -201,6 +201,24 @@ else assert.match(roomText, /to yourself/);
 assert.equal(await pp.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "no sideways scroll on a phone");
 await pp.screenshot({ path: path.join(OUT, "pass-room.png"), fullPage: true });
 
+// "Save QR as image" (2026-12-16): no file sharing in headless Chromium → download. The QR in the image
+// must read back as this person's pass, and the image has no room details.
+await pp.waitForSelector("#save:not([disabled])");
+const [dl] = await Promise.all([pp.waitForEvent("download"), pp.click("#save")]);
+assert.match(dl.suggestedFilename(), /^YSA-pass-YSA-2026-\d+\.png$/);
+const imgPath = path.join(OUT, "pass-image.png");
+await dl.saveAs(imgPath);
+await pp.waitForFunction(() => /Saved/.test(document.getElementById("save-msg").textContent));
+await pp.addScriptTag({ url: "/vendor/jsqr-1.4.0.js" });
+const decoded = await pp.evaluate(async (b64) => {
+  const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0);
+  return { w: img.width, h: img.height, text: window.jsQR(ctx.getImageData(0, 0, c.width, c.height).data, c.width, c.height)?.data };
+}, fs.readFileSync(imgPath).toString("base64"));
+assert.equal(decoded.text, `YSA26:${me.pass_token}`);
+assert.deepEqual([decoded.w, decoded.h], [1080, 1560]);
+
 await o.screenshot({ path: path.join(OUT, "rooms.png"), fullPage: true });
 await o.setViewportSize({ width: 390, height: 844 });
 assert.equal(await o.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "rooms: no sideways scroll on a phone");

@@ -21,3 +21,17 @@ export function qrSvg(text, { margin = 0, level = "M" } = {}) {
   svg.append(path);
   return svg;
 }
+
+// QR drawn on a canvas (for the "Save as image" pass). Black squares on white, `quiet` modules of margin.
+export function drawQr(ctx, text, x, y, size, { quiet = 2, level = "M" } = {}) {
+  const qr = qrcode(0, level);
+  qr.addData(text);
+  qr.make();
+  const n = qr.getModuleCount();
+  const cell = Math.floor(size / (n + quiet * 2));
+  const off = Math.round((size - cell * n) / 2);
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(x, y, size, size);
+  ctx.fillStyle = "#000";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect(x + off + c * cell, y + off + r * cell, cell, cell);
+}

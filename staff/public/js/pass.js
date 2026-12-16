@@ -5,6 +5,7 @@ import { db } from "./supabase.js";
 import { tagName, tidyName, el } from "./text.js";
 import { qrSvg } from "./qr.js";
 import { PASS_PREFIX, isPassToken } from "./scan-text.js";
+import { buildPassImage, savePassImage } from "./pass-image.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -34,6 +35,9 @@ if (!isPassToken(token)) {
     $("state").textContent = p.checked_in ? "Checked in. Welcome!" : "Not checked in yet";
     $("state").classList.toggle("done", p.checked_in);
     showRoom(p);
+    prepareSave({ first, last, full: tidyName(p.full_name),
+      unit: [tidyName(p.branch_ward), tidyName(p.stake)].filter(Boolean).join(" · "),
+      number: p.registration_number ?? "", qrText: PASS_PREFIX + token, logo: document.querySelector(".pass-top .logo") });
     $("status").remove();
     $("pass").classList.remove("hidden");
   }
@@ -60,4 +64,22 @@ function showRoom(p) {
       box.append(el("p", "mate", "You have this room to yourself."));
     }
   }
+}
+
+// Save as image (user, 2026-12-16): offline QR for the desk. Built in advance so the tap shares at once.
+async function prepareSave(info) {
+  const btn = $("save");
+  let blob = null;
+  try {
+    if (!info.logo.complete) await new Promise((r) => { info.logo.onload = info.logo.onerror = r; });
+    blob = await buildPassImage(info);
+  } catch { /* leave the button off */ }
+  if (!blob) { btn.closest(".save").remove(); $("save-msg").remove(); return; }
+  btn.disabled = false;
+  const name = `YSA-pass-${(info.number || "pass").replace(/[^A-Za-z0-9-]/g, "")}.png`;
+  btn.addEventListener("click", async () => {
+    const how = await savePassImage(blob, name);
+    $("save-msg").textContent = how === "cancelled" ? ""
+      : "Saved. Show this image at the desk if you have no internet. It has no room details: open this link again for those.";
+  });
 }

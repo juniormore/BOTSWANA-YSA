@@ -220,3 +220,4 @@
   the check-in card (migration 20261216191713, not applied). Tests: DB 44/44, e2e rooms + checkin OK.
 - Next: user approves the card migration + a PR into `main` so the staff site deploys before 17 Dec morning.
 - User skipped check-in emails (D-039); card migration applied (20261216191713); PR opened. User idea: download button on the pass (Q-024d).
+- Built 'Save QR as image' on the pass (D-040), local branch claude/pass-save-image (on top of PR #4). Watching PR #4.

@@ -375,3 +375,12 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 ### D-039 · 2026-12-16 · No email at check-in
 - User skipped a room email per check-in (agent listed: wrong if location typed later or pair changes; 21 without
   email; new failure point at the desk). Pass link + desk cover it. **Decided by:** user.
+
+### D-040 · 2026-12-16 · "Save QR as image" on the pass, for offline check-in
+- User: a download button so people can show their QR at the desk without internet.
+- Image (1080×1560 PNG, built on the phone): logo, name, ward · stake, QR, registration number. **No room
+  details** [agent proposal]: a saved copy can't update when a room or pair changes. Phones with file sharing
+  get the share sheet (iPhone: "Save Image" to Photos); others download the file.
+- Ruled out: Apple/Google Wallet (developer accounts + certificates, not possible before 17 Dec); PDF/print.
+- Test: e2e-rooms decodes the QR from the saved image back to the person's pass. Not tested on a real iPhone.
+  **Decided by:** user (image, offline QR), agent (contents, mechanism).

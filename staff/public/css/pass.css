@@ -23,3 +23,5 @@ h1 { margin: 0; font-size: 40px; line-height: 1.02; letter-spacing: -0.02em; ove
 .room-box h2 { margin: 0 0 6px; font-size: 18px; }
 .room-box p { margin: 4px 0; }
 .room-box .place { font-weight: 600; font-size: 18px; color: var(--navy); }
+.save { margin: 12px 0 0; }
+#save-msg { margin: 6px 0 0; }
