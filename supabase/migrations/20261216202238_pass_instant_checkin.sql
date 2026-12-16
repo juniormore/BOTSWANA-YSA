@@ -4,7 +4,7 @@
 -- The payload holds nothing personal ({"checked_in": true|false}); the topic is only known to whoever has the
 -- pass link. A broadcast that fails never blocks or undoes the check-in.
 -- Docs: https://supabase.com/docs/guides/realtime/broadcast (realtime.send, public topic).
--- NOT applied to live until the user approves.
+-- APPLIED to live 2026-12-16 (user-approved).
 CREATE FUNCTION private.broadcast_check_in() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
 BEGIN

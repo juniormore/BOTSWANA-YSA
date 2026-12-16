@@ -30,7 +30,7 @@ function icon(name) {
 }
 
 // Live updates (user, 2026-12-16). Instant: the database broadcasts to the topic "pass:<token>" when this
-// person is checked in (migration 20261216210000); the page then reloads its data at once and buzzes.
+// person is checked in (migration 20261216202238); the page then reloads its data at once and buzzes.
 // Fallback: the page also checks by itself, every 4 s until check-in (10 s while the instant line is
 // connected), then every 60 s (room location may be typed later). Only while the page is on screen.
 const FAST = 4000, LISTENING = 10000, SLOW = 60000;
