@@ -13,20 +13,23 @@ await requireRole("organiser");
 
 let people = new Map(); // id -> person
 let roomOf = new Map(); // id -> room_no
+let placeOf = new Map(); // room_no -> where the room is (typed by organisers; shown on the pass after check-in)
 let picked = null;      // id of the selected person
 
 function setStatus(text, kind = "") { $("status").textContent = text; $("status").className = `small ${kind}`; }
 
 async function load() {
-  const [reg, rooms] = await Promise.all([
+  const [reg, rooms, places] = await Promise.all([
     db.from("registrations")
       .select("id, full_name, preferred_name, registration_number, gender, gender_confirmed, branch_ward, stake, dob")
       .eq("verified", true).order("full_name").range(0, 1999),
     db.from("room_members").select("registration_id, room_no").range(0, 1999),
+    db.from("room_places").select("room_no, place").range(0, 1999),
   ]);
-  const err = reg.error ?? rooms.error;
+  const err = reg.error ?? rooms.error ?? places.error;
   if (err) { setStatus(`Could not load: ${err.message}`, "error"); return; }
   people = new Map(reg.data.map((p) => [p.id, p]));
+  placeOf = new Map(places.data.map((r) => [r.room_no, r.place]));
   roomOf = new Map(rooms.data.filter((m) => people.has(m.registration_id)).map((m) => [m.registration_id, m.room_no]));
   render();
 }
@@ -44,6 +47,22 @@ function personButton(p) {
   if (!p.gender_confirmed) { b.classList.add("unsure"); b.append(el("small", "flag", "gender not confirmed")); }
   b.addEventListener("click", () => tap(p.id));
   return b;
+}
+
+// Where the room is: typed on screen, saved when the box is left; printed as text (blank line if empty).
+function placeBox(no) {
+  const box = el("span", "write");
+  const saved = placeOf.get(no) ?? "";
+  const input = el("input", "place screen-only");
+  input.type = "text";
+  input.maxLength = 80;
+  input.value = saved;
+  input.placeholder = "Room location";
+  input.setAttribute("aria-label", "Where this room is, e.g. Room 214, Block B");
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") input.blur(); });
+  input.addEventListener("change", () => change(() => db.rpc("set_room_place", { room: no, place: input.value })));
+  box.append(input, el("span", "print-only", saved || "Room ______"));
+  return box;
 }
 
 function render() {
@@ -68,7 +87,7 @@ function render() {
     const ul = el("ul", "rooms");
     mine.forEach(([no, ms], i) => {
       const li = el("li", "room");
-      li.append(el("span", "no", `${prefix}${i + 1}`), el("span", "write", "Room ______"));
+      li.append(el("span", "no", `${prefix}${i + 1}`), placeBox(no));
       ms.sort((a, b) => a.full_name.localeCompare(b.full_name)).forEach((p) => li.append(personButton(p)));
       if (ms.length === 1) {
         const alone = el("span", "alone", "Alone");
@@ -154,7 +173,7 @@ $("cancel").addEventListener("click", () => { picked = null; render(); });
 $("alone").addEventListener("click", () => change(() => db.rpc("move_to_room", { person: picked, to_room: null })));
 $("print").addEventListener("click", () => { picked = null; render(); window.print(); });
 $("make").addEventListener("click", async () => {
-  if (roomOf.size && !confirm("Make completely new pairs? Every change made by hand will be lost.")) return;
+  if (roomOf.size && !confirm("Make completely new pairs? Every change made by hand, and every room location typed in, will be lost.")) return;
   const unsure = [...people.values()].filter((x) => !x.gender_confirmed);
   if (unsure.length && !confirm(`${unsure.length} people's gender is not confirmed yet (listed at the top). Pair them anyway with the gender on record?`)) return;
   const { rooms, unknownGender } = makePairs([...people.values()]);

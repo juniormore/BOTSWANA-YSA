@@ -1,7 +1,8 @@
 // Participant pass: /pass?t=<pass token>. No sign-in. The database function get_pass returns only
-// name, registration number, ward/stake and checked-in for exactly this token (migration 20261213181341).
+// name, registration number, ward/stake and checked-in for exactly this token (migration 20261213181341),
+// and, only once this person is checked in, their roommate and room location (migration 20261216120000).
 import { db } from "./supabase.js";
-import { tagName, tidyName } from "./text.js";
+import { tagName, tidyName, el } from "./text.js";
 import { qrSvg } from "./qr.js";
 import { PASS_PREFIX, isPassToken } from "./scan-text.js";
 
@@ -32,7 +33,31 @@ if (!isPassToken(token)) {
     $("qr").append(qrSvg(PASS_PREFIX + token, { margin: 2 }));
     $("state").textContent = p.checked_in ? "Checked in. Welcome!" : "Not checked in yet";
     $("state").classList.toggle("done", p.checked_in);
+    showRoom(p);
     $("status").remove();
     $("pass").classList.remove("hidden");
+  }
+}
+
+// Room (user, 2026-12-16): the database sends room details only after check-in.
+function showRoom(p) {
+  const box = $("room");
+  const unit = (ward, stake) => [tidyName(ward), tidyName(stake)].filter(Boolean).join(" · ");
+  box.append(el("h2", "", "Your room"));
+  if (!p.checked_in) {
+    box.append(el("p", "muted", "Your room and roommate show here after you check in. Open this link again once you have checked in."));
+  } else if (!p.has_room) {
+    box.append(el("p", "muted", "No room yet. Ask at the registration desk."));
+  } else {
+    box.append(el("p", "place", p.room_place ? p.room_place : "Room location not added yet. Check this page again later."));
+    if (p.roommate_name) {
+      const mate = el("p", "mate");
+      mate.append(document.createTextNode("You share with "), el("strong", "", tidyName(p.roommate_name)));
+      box.append(mate);
+      const u = unit(p.roommate_ward, p.roommate_stake);
+      if (u) box.append(el("p", "muted small", u));
+    } else {
+      box.append(el("p", "mate", "You have this room to yourself."));
+    }
   }
 }

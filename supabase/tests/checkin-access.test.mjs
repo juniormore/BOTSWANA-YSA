@@ -198,7 +198,8 @@ test("pass page: anon gets exactly one pass by token, nothing by guessing", asyn
   assert.equal(ok.status, 200);
   assert.equal(ok.data.length, 1);
   assert.deepEqual(Object.keys(ok.data[0]).sort(),
-    ["branch_ward", "checked_in", "full_name", "preferred_name", "registration_number", "stake"]);
+    ["branch_ward", "checked_in", "full_name", "has_room", "preferred_name", "registration_number",
+     "room_place", "roommate_name", "roommate_stake", "roommate_ward", "stake"]);
   assert.deepEqual((await rpc("get_pass", { token: "0".repeat(32) })).data, []);
   assert.deepEqual((await rpc("get_pass", { token: "%" })).data, []);
   assert.deepEqual((await rpc("get_pass", { token: regs[2].registration_number })).data, []);

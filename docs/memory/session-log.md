@@ -208,3 +208,10 @@
 - 2026-12-15: D-036 deployed (user approved). Verified live: pass page, base/index/pass CSS and both logo images match commit 0f5663c; deploy check run "success". Next: user checks logo sharpness on a real phone pass and the 60 px sidebar badge; organisers report tag test print size.
 - 2026-12-15: User confirmed logo on live is fine; merged PR #2. D-037: deploy on merge to `main` (workflow
   trigger changed on a new PR); merged branch `claude/confident-bohr-1mlaou` to be deleted by the user (proxy blocks branch delete).
+
+### 2026-12-16 · Roommate + room location on the pass (D-038)
+- `claude/confident-bohr-1mlaou` no longer on GitHub (merged into `main`, deleted); worked from `main` 86ca801.
+- User chose the rules (see D-038). Built migration + Room pairs location box + pass "Your room" box + tests,
+  local stack and fake data only. Nothing applied to live, nothing deployed.
+- User asked how participants could easily get room info: options listed (Q-024b), user to choose.
+- Next: user approves applying the migration to live (Q-024a), then PR → merge → automatic deploy (D-037).
