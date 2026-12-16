@@ -364,9 +364,14 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   227 people in 114 rooms unchanged. Advisors: only the existing "definer function callable" pattern.
 - **How participants learn it (user, 2026-12-16): options 1 + 2:** reopen their pass link, AND the check-in card
   shows "Room: <location> · shares with <name>" so the desk tells them (also reaches people without a pass
-  email). Migration `20261216200000_room_on_checkin_card.sql` (card_of gets has_room / room_place /
-  roommate_name; volunteers still can't read the room tables) [not applied to live yet]. Printed list = backup.
+  email). Migration `20261216191713_room_on_checkin_card.sql` (card_of gets has_room / room_place /
+  roommate_name; volunteers still can't read the room tables). Applied to live 2026-12-16 (user-approved):
+  227 verified, 227 with a room, 226 with a roommate, 0 locations yet. Printed list = backup.
 - **Room locations (user):** the hotel's room list comes on the morning of 17 Dec; organisers type locations as
   soon as they get them, before the first arrivals around 13:00. The hotel checks people in its own way.
 - Tests: `pnpm test:db` 44/44 (7 new), unit 19/19, `e2e-rooms` (location box, pass before/after check-in,
   phone width, print), `e2e-checkin` OK. **Decided by:** user (rules), agent (mechanism).
+
+### D-039 · 2026-12-16 · No email at check-in
+- User skipped a room email per check-in (agent listed: wrong if location typed later or pair changes; 21 without
+  email; new failure point at the desk). Pass link + desk cover it. **Decided by:** user.

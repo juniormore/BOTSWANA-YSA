@@ -1,7 +1,7 @@
 -- Room on the check-in card (user, 2026-12-16, option 2 of D-038): the desk can tell each person their
 -- room location and roommate (also covers people without a pass email, Q-020). Staff only (volunteers +
 -- organisers), through the existing staff functions; room tables stay organiser-read-only.
--- NOT applied to live until the user approves.
+-- APPLIED to live 2026-12-16 (user-approved).
 ALTER TYPE public.checkin_card ADD ATTRIBUTE has_room boolean;
 ALTER TYPE public.checkin_card ADD ATTRIBUTE room_place text;
 ALTER TYPE public.checkin_card ADD ATTRIBUTE roommate_name text;
