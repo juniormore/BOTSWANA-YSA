@@ -230,3 +230,4 @@
 - 2026-12-16 20:26 UTC: PR #9 deployed (user approved); live matches d36ee16 (6 files). Real-phone checks of D-042/D-043 still to do.
 - 2026-12-17: Built D-044 (volunteers: room pairs read only, update phone/emergency, confirm gender). All tests pass locally. Migration 20261217034017 waits for user approval before live; pages deploy after it.
 - 2026-12-17 03:40 UTC: D-044 migration applied to live (20261217034017, user-approved); PR opened for the pages.
+- 2026-12-17 03:43 UTC: PR #10 deployed (user approved); live matches ae10f19 (12 files). Forgot password for staff discussed (built-in Supabase email only reaches team members); user dropped it for now.
