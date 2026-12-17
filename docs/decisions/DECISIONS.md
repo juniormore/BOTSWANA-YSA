@@ -436,6 +436,6 @@ Do not edit past decisions. Supersede them with a new entry that references the 
   (needs a recorded gender); anything else is refused in the database, not just hidden in the page. The
   check-in card now shows gender and whether it is confirmed.
 - **Ruled out (user):** volunteers editing email; volunteers changing gender (only confirming); printing.
-- **Order:** apply the migration before the pages deploy (the volunteer Room pairs page needs `room_list`).
+- **Applied to live 2026-12-17 (user-approved)** as `20261217034017`; anon cannot run either function. Pages deploy after it (the volunteer Room pairs page needs `room_list`).
 - Tests: DB 49/49 (5 new), e2e-rooms (volunteer read-only page + update details), e2e-checkin, unit 19/19.
   **Decided by:** user (what), agent (mechanism).

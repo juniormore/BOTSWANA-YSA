@@ -3,7 +3,7 @@
 -- gender = confirm the recorded gender only (a change would break the room pair, D-028); rooms = pairs +
 -- locations, no print. The room tables and registrations stay organiser-read-only: volunteers get these
 -- two functions instead.
--- NOT applied to live until the user approves.
+-- Applied to live 2026-12-17 (user-approved).
 
 -- The check-in card carries gender, so the desk can confirm it.
 ALTER TYPE public.checkin_card ADD ATTRIBUTE gender text;

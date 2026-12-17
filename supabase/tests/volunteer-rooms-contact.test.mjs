@@ -1,4 +1,4 @@
-// Tests for migration 20261217060000 (volunteers: read-only room list, contact details, confirm gender).
+// Tests for migration 20261217034017 (volunteers: read-only room list, contact details, confirm gender).
 // LOCAL Supabase stack only, fake data only (CLAUDE.md §5).
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
