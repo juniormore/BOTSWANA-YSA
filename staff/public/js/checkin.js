@@ -145,6 +145,52 @@ function roomText(card) {
   return `${where} · ${who}`;
 }
 
+// Gender as recorded, and whether it was confirmed with the person (D-028).
+function genderText(card) {
+  if (card.gender === undefined) return "—"; // database not updated yet
+  if (!card.gender) return "Not recorded: ask an organiser";
+  return card.gender_confirmed ? `${card.gender} · confirmed` : `${card.gender} · not confirmed yet`;
+}
+
+// ---- Update details (volunteers, D-044) -------------------------------------------------------
+// Phone, emergency contact, and confirming the recorded gender. The database (update_contact) refuses
+// anything else; organisers use Edit details instead.
+const CONTACT = ["phone", "emergency_name", "emergency_phone", "relationship"];
+const cform = $("contact-form");
+function closeContact() { cform.classList.add("hidden"); $("contact-msg").textContent = ""; }
+$("contact").addEventListener("click", () => {
+  if (!current) return;
+  for (const f of CONTACT) cform.elements[f].value = current[f] ?? "";
+  const g = current.gender;
+  $("confirm-row").classList.toggle("hidden", !g || current.gender_confirmed === true);
+  $("confirm-none").classList.toggle("hidden", !!g);
+  $("confirm-text").textContent = g ? `${g}: confirmed with them` : "";
+  cform.elements.gender_confirmed.checked = false;
+  cform.classList.remove("hidden");
+  cform.elements.phone.focus();
+});
+$("contact-cancel").addEventListener("click", closeContact);
+let savingContact = false;
+cform.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!current || savingContact) return;
+  const changes = {};
+  for (const f of CONTACT) {
+    const v = cform.elements[f].value.trim() || null;
+    if (v !== (current[f] ?? null)) changes[f] = v;
+  }
+  if (cform.elements.gender_confirmed.checked) changes.gender_confirmed = true;
+  if (!Object.keys(changes).length) { closeContact(); return; }
+  savingContact = true;
+  $("contact-msg").textContent = "Saving…";
+  $("contact-msg").className = "small muted";
+  const { data, error } = await db.rpc("update_contact", { registration_id: current.id, changes });
+  savingContact = false;
+  if (error) { $("contact-msg").textContent = `Not saved: ${error.message}`; $("contact-msg").className = "small error"; return; }
+  await open(data, { fromScan: false });
+  setMsg("action-msg", "Details saved.", "ok");
+});
+
 // ---- Person card ------------------------------------------------------------------------------
 let current = null;
 let duplicates = [];
@@ -163,6 +209,7 @@ async function open(card, { fromScan }) {
   $("number").textContent = card.registration_number ?? "";
   $("phone").textContent = orDash(card.phone);
   $("room").textContent = roomText(card);
+  $("gender").textContent = genderText(card);
   $("allergy").textContent = orDash(card.allergy);
   $("diet").textContent = orDash(card.diet);
   $("emergency").textContent = [card.emergency_name, card.relationship && `(${card.relationship})`, card.emergency_phone]
@@ -175,8 +222,10 @@ async function open(card, { fromScan }) {
   $("details-note").classList.toggle("hidden", !card.needs_details);
   $("details-note").textContent = isOrganiser
     ? "Details to capture: confirm their gender, and take a phone number and emergency contact (Edit details)."
-    : "Details to capture: ask an organiser to confirm their gender and take a phone number and emergency contact.";
+    : "Details to capture: confirm their gender, and take a phone number and emergency contact (Update details).";
   $("edit").classList.toggle("hidden", !isOrganiser);
+  $("contact").classList.toggle("hidden", isOrganiser);
+  closeContact();
   $("edit").href = `person?id=${encodeURIComponent(card.id)}&back=checkin`;
   $("find").classList.add("hidden");
   $("person").classList.remove("hidden");

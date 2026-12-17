@@ -41,3 +41,7 @@ video { display: block; width: 100%; max-height: 58vh; border-radius: 16px; back
 .actions > :not(.big-btn) { width: 100%; }
 @media (max-width: 380px) { .facts > div { grid-template-columns: 1fr; gap: 2px; } }
 #number, #phone { white-space: nowrap; }
+/* Update details (volunteers, D-044): phone, emergency contact, confirm gender. */
+.contact-form { display: grid; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.contact-form h2 { margin: 0; font-size: 20px; }
+.contact-form p { margin: 0; }

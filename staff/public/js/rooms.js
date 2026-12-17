@@ -1,4 +1,4 @@
-// Room pairs (organisers, Q-018 / D-026). Reads verified registrations and room_members (RLS: organisers);
+// Room pairs (organisers, Q-018 / D-026; volunteers read-only, D-044 via room_list()). Reads verified registrations and room_members (RLS: organisers);
 // every change goes through database functions (save_room_pairs, swap_room_members, move_to_room), which
 // check role, gender and verified status again. Participant text goes in with textContent only.
 import { db } from "./supabase.js";
@@ -9,7 +9,9 @@ import { makePairs, ageOn, genderKey } from "./pairing.js";
 import { setLabel } from "./ui.js";
 
 const $ = (id) => document.getElementById(id);
-await requireRole("organiser");
+const staff = await requireRole("organiser", "volunteer");
+const readOnly = staff.role !== "organiser";
+document.documentElement.classList.toggle("read-only", readOnly);
 
 let people = new Map(); // id -> person
 let roomOf = new Map(); // id -> room_no
@@ -19,6 +21,7 @@ let picked = null;      // id of the selected person
 function setStatus(text, kind = "") { $("status").textContent = text; $("status").className = `small ${kind}`; }
 
 async function load() {
+  if (readOnly) return loadReadOnly();
   const [reg, rooms, places] = await Promise.all([
     db.from("registrations")
       .select("id, full_name, preferred_name, registration_number, gender, gender_confirmed, branch_ward, stake, dob")
@@ -34,6 +37,16 @@ async function load() {
   render();
 }
 
+// Volunteers: one function gives verified people, their room and its location (no birth dates or phones).
+async function loadReadOnly() {
+  const { data, error } = await db.rpc("room_list");
+  if (error) { setStatus(`Could not load: ${error.message}`, "error"); return; }
+  people = new Map(data.map((p) => [p.registration_id, { ...p, id: p.registration_id }]));
+  roomOf = new Map(data.filter((p) => p.room_no !== null).map((p) => [p.registration_id, p.room_no]));
+  placeOf = new Map(data.filter((p) => p.place).map((p) => [p.room_no, p.place]));
+  render();
+}
+
 const label = (p) => {
   const unit = unitOf(p.stake);
   const age = ageOn(p.dob);
@@ -41,11 +54,11 @@ const label = (p) => {
 };
 
 function personButton(p) {
-  const b = el("button", `who${picked === p.id ? " sel" : ""}`);
-  b.type = "button";
+  const b = el(readOnly ? "div" : "button", `who${picked === p.id ? " sel" : ""}`);
+  if (!readOnly) b.type = "button";
   b.append(document.createTextNode(tidyName(p.full_name)), el("small", "", label(p)));
   if (!p.gender_confirmed) { b.classList.add("unsure"); b.append(el("small", "flag", "gender not confirmed")); }
-  b.addEventListener("click", () => tap(p.id));
+  if (!readOnly) b.addEventListener("click", () => tap(p.id));
   return b;
 }
 
@@ -53,6 +66,7 @@ function personButton(p) {
 function placeBox(no) {
   const box = el("span", "write");
   const saved = placeOf.get(no) ?? "";
+  if (readOnly) { box.append(el("span", "place-text", saved || "Location not added yet")); return box; }
   const input = el("input", "place screen-only");
   input.type = "text";
   input.maxLength = 80;
@@ -71,9 +85,9 @@ function render() {
   const unpaired = [...people.values()].filter((p) => !roomOf.has(p.id));
   const total = people.size;
 
-  $("make").classList.toggle("hidden", false);
+  $("make").classList.toggle("hidden", readOnly);
   setLabel($("make"), roomOf.size ? "Start again (new random pairs)" : "Make pairs");
-  $("print").classList.toggle("hidden", !roomOf.size);
+  $("print").classList.toggle("hidden", readOnly || !roomOf.size);
   setStatus(total === 0 ? "No verified attendees yet: tick people on the Verified attendees page first."
     : `${total} verified · ${roomOf.size} in ${rooms.size} rooms · ${unpaired.length} without a room`);
 
@@ -92,7 +106,7 @@ function render() {
       if (ms.length === 1) {
         const alone = el("span", "alone", "Alone");
         const p = people.get(picked);
-        if (p && genderKey(p.gender) === g && roomOf.get(picked) !== no) {
+        if (!readOnly && p && genderKey(p.gender) === g && roomOf.get(picked) !== no) {
           const mv = el("button", "", "Move here");
           mv.type = "button";
           mv.addEventListener("click", () => change(() => db.rpc("move_to_room", { person: picked, to_room: no })));
@@ -106,7 +120,8 @@ function render() {
     if (loose.length) {
       const box = el("div", "screen-only");
       box.append(el("h2", "", `${title} without a room (${loose.length})`),
-        el("p", "muted small", "Verified after the pairs were made. Tap a name, then \"Move here\" on a room with one person, or \"Own room\"."));
+        el("p", "muted small", readOnly ? "No room yet: an organiser places them."
+        : "Verified after the pairs were made. Tap a name, then \"Move here\" on a room with one person, or \"Own room\"."));
       const list = el("ul", "unpaired");
       loose.forEach((p) => { const li = el("li"); li.append(personButton(p)); list.append(li); });
       box.append(list);
@@ -128,7 +143,8 @@ function render() {
   if (unsure.length) {
     $("gender-warn").append(el("strong", "", `Gender not confirmed for ${unsure.length}: `),
       document.createTextNode(unsure.map((x) => `${tidyName(x.full_name)} (${x.gender ?? "not known"})`).join(", ")),
-      el("span", "", ". Confirm with them (Verified attendees → Edit details) before rooms are final; they are marked below."));
+      el("span", "", readOnly ? ". Confirm it with them at the check-in desk (Update details); they are marked below."
+        : ". Confirm with them (Verified attendees → Edit details) before rooms are final; they are marked below."));
   }
 
   const p = people.get(picked);

@@ -9,7 +9,7 @@ const NAV = [
   ["checkin", "scan", "Check-in desk", null],
   ["verify", "verify", "Verified attendees", "organiser"],
   ["tags", "tags", "Name tags", "organiser"],
-  ["rooms", "rooms", "Room pairs", "organiser"],
+  ["rooms", "rooms", "Room pairs", null],
   ["emails", "mail", "Pass emails", "organiser"],
   ["staff", "staff", "Staff accounts", "organiser"],
   ["account", "key", "My password", null],
@@ -107,6 +107,7 @@ page({ file: "checkin", title: "Check-in", css: ["checkin"],
   </div>
   <dl class="facts">
     <div><dt>Room</dt><dd id="room"></dd></div>
+    <div><dt>Gender</dt><dd id="gender"></dd></div>
     <div><dt>Allergies</dt><dd id="allergy"></dd></div>
     <div><dt>Dietary needs</dt><dd id="diet"></dd></div>
     <div><dt>Emergency contact</dt><dd id="emergency"></dd></div>
@@ -116,8 +117,24 @@ page({ file: "checkin", title: "Check-in", css: ["checkin"],
     <button id="verify" class="big-btn hidden" type="button">${ic("verify")} Verify and check in</button>
     <button id="undo" class="danger hidden" type="button">${ic("undo")} Undo check-in</button>
     <a id="edit" class="button secondary hidden" href="#">${ic("edit")} Edit details</a>
+    <button id="contact" class="secondary hidden" type="button">${ic("edit")} Update details</button>
     <button id="next" class="secondary" type="button">${ic("scan")} Next person</button>
   </div>
+  <form id="contact-form" class="contact-form hidden" novalidate>
+    <h2>Update details</h2>
+    <p class="muted small">Phone and emergency contact. Anything else (name, email, gender, allergies): call an organiser.</p>
+    <label>Phone <input name="phone" type="tel" autocomplete="off"></label>
+    <label>Emergency contact name <input name="emergency_name" autocomplete="off"></label>
+    <label>Emergency contact phone <input name="emergency_phone" type="tel" autocomplete="off"></label>
+    <label>Relationship <input name="relationship" autocomplete="off"></label>
+    <label id="confirm-row" class="check"><input name="gender_confirmed" type="checkbox"> <span id="confirm-text"></span></label>
+    <p id="confirm-none" class="note hidden">No gender recorded: call an organiser.</p>
+    <p id="contact-msg" class="small" role="status"></p>
+    <div class="row">
+      <button type="submit">${ic("check")} Save</button>
+      <button id="contact-cancel" type="button" class="secondary">Cancel</button>
+    </div>
+  </form>
 </section>` });
 
 page({ file: "verify", title: "Verified attendees", css: ["forms"], mainClass: "wide", main: `
@@ -147,9 +164,10 @@ page({ file: "rooms", title: "Room pairs", css: ["forms", "rooms"], mainClass: "
 <div class="screen-only stack">
   <header class="page-head">
     <h1>Room pairs</h1>
-    <p>Verified attendees only. Women share with women, men with men. Pairs are random but favour people from
-      different wards and stakes who are close in age. Type where each room is in its box (or write it on the
-      printout). Once someone is checked in, their pass shows their roommate and this room location.</p>
+    <p>Verified attendees only. Women share with women, men with men. Once someone is checked in, their pass
+      shows their roommate and room location.</p>
+    <p data-role-only="organiser">Pairs are random but favour people from different wards and stakes who are close
+      in age. Type where each room is in its box (or write it on the printout).</p>
   </header>
   <section class="card">
     <div class="summary"><p id="status" role="status">Loading…</p></div>
@@ -337,7 +355,7 @@ const homeTiles = [
   ["checkin", "scan", "Check-in desk", "Scan passes or search by name", null, "primary"],
   ["verify", "verify", "Verified attendees", "Who is coming, add or edit people", "organiser"],
   ["tags", "tags", "Name tags", "Print tags, 4 per A4 sheet", "organiser"],
-  ["rooms", "rooms", "Room pairs", "Make, adjust and print pairs", "organiser"],
+  ["rooms", "rooms", "Room pairs", "Who shares with whom, and where", null],
   ["emails", "mail", "Pass emails", "Send each person their pass link", "organiser"],
   ["staff", "staff", "Staff accounts", "Add volunteers and organisers", "organiser"],
   ["account", "key", "My password", "Change your password", null],

@@ -71,6 +71,7 @@ async function newPage(viewport = { width: 390, height: 844 }) {
   const page = await ctx.newPage();
   page.on("console", (m) => { if (m.type() === "error") problems.push(`${page.url()}: ${m.text()}`); });
   page.on("pageerror", (e) => problems.push(`${page.url()}: ${e.message}`));
+  page.on("response", (r) => { if (r.status() === 404) problems.push(`404: ${r.url()}`); });
   return page;
 }
 async function signIn(page, email) {
@@ -263,6 +264,36 @@ await signIn(v, "volunteer@example.test");
 const volTok = (await call("/auth/v1/token?grant_type=password", { method: "POST", body: { email: "volunteer@example.test", password: PW } })).data.access_token;
 assert.equal((await call("/rest/v1/room_members?select=*", { token: volTok })).data.length, 0);
 assert.equal((await call("/rest/v1/rpc/set_verified", { method: "POST", token: volTok, body: { registration_id: k, value: true } })).status, 403);
+
+// volunteers see the room pairs and locations, read only
+await v.goto(`${BASE}/rooms`);
+await v.waitForFunction(() => document.querySelector("#women .room .place-text"));
+assert.equal(await v.locator("#make").isVisible(), false);
+assert.equal(await v.locator("#print").isVisible(), false);
+assert.equal(await v.locator("input.place").count(), 0);
+assert.equal(await v.locator("#women .room").first().locator(".place-text").textContent(), "Room 214, Block B");
+assert.equal(await v.locator("button.who").count(), 0, "no clickable people");
+await v.screenshot({ path: path.join(OUT, "rooms-volunteer.png"), fullPage: true });
+assert.ok(await v.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no sideways scroll");
+
+// volunteers update phone + emergency contact and confirm gender at the check-in card
+await v.goto(`${BASE}/checkin`);
+await v.fill("#q", "Test Walk In");
+await v.click("#results button.result");
+await v.waitForFunction(() => /Female · not confirmed yet/.test(document.getElementById("gender").textContent));
+await v.click("#contact");
+await v.fill("#contact-form input[name=phone]", "71000999");
+await v.fill("#contact-form input[name=emergency_name]", "Test Parent");
+await v.fill("#contact-form input[name=emergency_phone]", "72000999");
+await v.fill("#contact-form input[name=relationship]", "Mother");
+await v.check("#contact-form input[name=gender_confirmed]");
+await v.screenshot({ path: path.join(OUT, "checkin-contact-form.png"), fullPage: true });
+await v.click("#contact-form button[type=submit]");
+await v.waitForFunction(() => /Details saved/.test(document.getElementById("action-msg").textContent));
+assert.match(await v.textContent("#gender"), /Female · confirmed/);
+const walk = (await call("/rest/v1/registrations?select=phone,emergency_name,emergency_phone,relationship,gender,gender_confirmed,email&full_name=eq.Test Walk In", { key: SERVICE })).data[0];
+assert.deepEqual([walk.phone, walk.emergency_name, walk.emergency_phone, walk.relationship, walk.gender, walk.gender_confirmed],
+  ["71000999", "Test Parent", "72000999", "Mother", "Female", true]);
 
 console.log("screenshots in", OUT);
 console.log("problems:", problems.length ? problems : "none");
