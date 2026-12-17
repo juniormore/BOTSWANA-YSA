@@ -228,3 +228,4 @@
 - 2026-12-16 20:08 UTC: PR #7 deployed (user approved); live matches 9b499d8 (7 files). Real-phone checks of D-042 still to do (press and hold, live update, offline scan).
 - D-043 instant check-in: migration applied to live (20261216202238), live broadcast tested on a dummy topic. PR #8 had already merged, so the page change goes in a new PR.
 - 2026-12-16 20:26 UTC: PR #9 deployed (user approved); live matches d36ee16 (6 files). Real-phone checks of D-042/D-043 still to do.
+- 2026-12-17: Built D-044 (volunteers: room pairs read only, update phone/emergency, confirm gender). All tests pass locally. Migration 20261217060000 waits for user approval before live; pages deploy after it.

@@ -425,3 +425,17 @@ Do not edit past decisions. Supersede them with a new entry that references the 
 - **Order:** database first (done), then the page. Before the page deploys, nothing listens (harmless).
 - Tests: e2e-rooms (pass shows check-in ~25 ms after the desk, broadcast frame seen, one 150 ms buzz),
   e2e-checkin, DB 44/44, unit 19/19. **Decided by:** user (what), agent (mechanism).
+
+## D-044 Volunteers: room pairs read only; update phone + emergency contact; confirm gender (2026-12-17)
+- **Decision (user):** volunteers can see the Room pairs page with locations (read only, no print); at the
+  check-in card they can update phone and emergency contact (name, phone, relationship) and confirm the
+  recorded gender. Email, name, gender itself, allergies and unit stay organiser-only.
+- **Mechanism [agent proposal]:** `public.room_list()` (staff, verified people only; no date of birth, phone or
+  email) feeds the read-only page; the room tables stay organiser-only. `public.update_contact(id, changes)`
+  (staff) accepts only phone, emergency_name, emergency_phone, relationship and `gender_confirmed = true`
+  (needs a recorded gender); anything else is refused in the database, not just hidden in the page. The
+  check-in card now shows gender and whether it is confirmed.
+- **Ruled out (user):** volunteers editing email; volunteers changing gender (only confirming); printing.
+- **Order:** apply the migration before the pages deploy (the volunteer Room pairs page needs `room_list`).
+- Tests: DB 49/49 (5 new), e2e-rooms (volunteer read-only page + update details), e2e-checkin, unit 19/19.
+  **Decided by:** user (what), agent (mechanism).
